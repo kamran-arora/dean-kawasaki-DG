@@ -1,6 +1,6 @@
 # A discontinuous Galerkin approximation of the Dean-Kawasaki equation
 
-Reference implementation for the paper *A discontinuous Galerkin approximation of the Dean-Kawasaki equation* ([arXiv](/)).
+Reference implementation for the paper *A discontinuous Galerkin approximation of the Dean-Kawasaki equation* ([arXiv](https://arxiv.org/abs/2609.06681)).
 
 `dean-kawasaki-DG` is the library; `experiments/` contains the scripts that reproduce the results in the paper.
 
