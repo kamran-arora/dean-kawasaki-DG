@@ -90,17 +90,6 @@ class SolverBase(ABC):
             raise ValueError("Initial condition must be a ufl expression")
         self.initial_condition = expr
 
-    def set_mixed_initial_condition(self, expr1, expr2):
-        """
-        Set initial condition for a mixed problem
-
-        expr1: ufl expression
-        expr2: ufl expression
-        """
-        if not isinstance(expr1, Expr) or not isinstance(expr2, Expr):
-            raise ValueError("Initial conditions must be a ufl expression")
-        self.initial_condition = (expr1, expr2)
-
     def initial_condition_from_particles(self, particles: np.ndarray):
         """
         Define initial condition from a set of particle positions
@@ -129,9 +118,9 @@ class SolverBase(ABC):
         solve(inner(rho_p, u_p) * dx == rhs(u_p), self.initial_condition)
 
     @abstractmethod
-    def interpolate_initial_condition(self):
+    def project_initial_condition(self):
         """
-        Interpolate initial condition
+        Project initial condition
         """
         raise NotImplementedError
 
@@ -139,11 +128,11 @@ class SolverBase(ABC):
         """
         Public solve method shared by solvers
         """
-        save_steps = _prepare_saveat(saveat, self._dt, t_final)
+        save_steps = prepare_saveat(saveat, self._dt, t_final)
         return self._solve(t_final=t_final, save_steps=save_steps)
 
     @abstractmethod
-    def _solve(self, t_final: float, save_steps: None | set[int]):
+    def _solve(self, t_final: float, save_steps: None | np.ndarray):
         """
         Solver-specific method to solve the (S)PDE
         """

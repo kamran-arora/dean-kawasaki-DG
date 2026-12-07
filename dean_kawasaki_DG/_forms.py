@@ -12,22 +12,24 @@ def cg_diffusion_form(u, v):
     return inner(grad(u), grad(v)) * dx
 
 
-def sipdg_diffusion_form(mesh, u, v, eta):
+def discrete_gradient_form(mesh, u, tau):
     """
-    Symmetric interior penalty dG diffusion bilinear form with penalty
-    parameter eta > 0
+    Bilinear form defining the discrete gradient:
+
+        (G_h u, tau) = b_h(u, tau)
+
+    where G_h maps DG(p) into VectorDG(p+1).
+
+    Assumes periodic boundary conditions.
 
     Args:
-    - u: firedrake.TrialFunction
-    - v: firedrake.TestFunction
-    - eta: float
+        mesh: Firedrake mesh
+        u: scalar DG trial function
+        tau: vector DG test function
     """
     n = FacetNormal(mesh)
-    hh = CellSize(mesh)
-    h = (hh("+") + hh("-")) / 2.0
 
-    cell_term = inner(grad(u), grad(v)) * dx
-    consistency = inner(avg(grad(u)), jump(v, n)) * dS
-    symmetry = inner(avg(grad(v)), jump(u, n)) * dS
-    penalty = eta / h * inner(jump(u, n), jump(v, n)) * dS
-    return cell_term - consistency - symmetry + penalty
+    return (
+        inner(grad(u), tau) * dx
+        - inner(jump(u, n), avg(tau)) * dS
+    )
